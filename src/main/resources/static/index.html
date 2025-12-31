@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Management CRUD App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+        }
+        input {
+            padding: 8px;
+            width: 250px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 8px 15px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        table {
+            margin-top: 20px;
+            width: 80%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background: #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Contact Management CRUD Application</h1>
+
+<h3>Add / Update Contact</h3>
+
+<input type="number" id="id" placeholder="Contact ID"><br>
+<input type="text" id="name" placeholder="Contact Name"><br>
+<input type="text" id="phone" placeholder="Phone Number"><br>
+
+<button type="button" onclick="addContact()">Add Contact</button>
+<button type="button" onclick="updateContact()">Update Contact</button>
+<button type="button" onclick="clearForm()">Clear</button>
+
+<h3>Contacts List</h3>
+<button type="button" onclick="getContacts()">Refresh List</button>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody id="contactTable"></tbody>
+</table>
+
+<script>
+    const BASE_URL = "http://localhost:8080/contacts";
+
+    function addContact() {
+        const id = document.getElementById("id").value;
+        const name = document.getElementById("name").value;
+        const phone = document.getElementById("phone").value;
+
+        if (!id || !name || !phone) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        const contact = {
+            id: parseInt(id),
+            name: name,
+            phone: phone
+        };
+
+        fetch(BASE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(contact)
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            clearForm();
+            getContacts();
+        });
+    }
+
+    function getContacts() {
+        fetch(BASE_URL)
+        .then(res => res.json())
+        .then(data => {
+            const table = document.getElementById("contactTable");
+            table.innerHTML = "";
+
+            data.forEach(c => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${c.name}</td>
+                        <td>${c.phone}</td>
+                        <td>
+                            <button onclick="deleteContact(${c.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    function updateContact() {
+        const id = document.getElementById("id").value;
+        const name = document.getElementById("name").value;
+        const phone = document.getElementById("phone").value;
+
+        if (!id || !name || !phone) {
+            alert("ID, Name and Phone are required");
+            return;
+        }
+
+        fetch(`${BASE_URL}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, phone })
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            clearForm();
+            getContacts();
+        });
+    }
+
+    function deleteContact(id) {
+        fetch(`${BASE_URL}/${id}`, { method: "DELETE" })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            getContacts();
+        });
+    }
+
+    function clearForm() {
+        document.getElementById("id").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("phone").value = "";
+    }
+
+    getContacts();
+</script>
+
+</body>
+</html>
